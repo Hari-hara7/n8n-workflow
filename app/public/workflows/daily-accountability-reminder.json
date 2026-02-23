@@ -1,0 +1,103 @@
+{
+  "name": "Daily Accountability Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "daily-accountability",
+        "responseMode": "onReceived",
+        "responseData": "allEntries"
+      },
+      "id": "webhook-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json[\"completed\"] }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "if-1",
+      "name": "IF Not Completed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "unit": "hours",
+        "resumeTime": "={{ new Date().setHours(21, 0, 0, 0) }}"
+      },
+      "id": "wait-1",
+      "name": "Wait Until 9 PM",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [650, 200]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"email\"] }}",
+        "subject": "Stay Consistent 💪",
+        "emailType": "text",
+        "message": "Hey {{ $json[\"userId\"] }},\n\nYou still haven't completed today's {{ $json[\"topic\"] }} practice.\n\nConsistency > Motivation.\n\nKeep pushing! 🔥"
+      },
+      "id": "gmail-1",
+      "name": "Send Reminder Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [850, 200],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "IF Not Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Not Completed": {
+      "main": [
+        [
+          {
+            "node": "Wait Until 9 PM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Until 9 PM": {
+      "main": [
+        [
+          {
+            "node": "Send Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "tags": ["PrepPulse", "Accountability"]
+}

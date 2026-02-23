@@ -1,0 +1,103 @@
+{
+  "name": "Weekly Performance Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [0],
+              "triggerAtHour": 20,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "cron-1",
+      "name": "Every Sunday 8 PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://your-app.vercel.app/api/weekly-report",
+        "method": "GET",
+        "responseFormat": "json"
+      },
+      "id": "http-1",
+      "name": "Get Weekly Stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "return [{\n  json: {\n    message: `\n📊 Weekly Placement Report\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📚 Total Study Hours: ${$json.totalHours}\n✅ Completed Days: ${$json.completedDays}\n❌ Missed Days: ${$json.missedDays}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n${$json.completedDays >= 5 ? \"🏆 Great week! Keep it up!\" : \"💪 Let's do better next week!\"}\n\nConsistency Builds Careers 🚀\n    `\n  }\n}];"
+      },
+      "id": "function-1",
+      "name": "Format Email",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "user@email.com",
+        "subject": "📊 Your Weekly Placement Report",
+        "emailType": "text",
+        "message": "={{ $json[\"message\"] }}"
+      },
+      "id": "gmail-2",
+      "name": "Send Weekly Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [850, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Sunday 8 PM": {
+      "main": [
+        [
+          {
+            "node": "Get Weekly Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Weekly Stats": {
+      "main": [
+        [
+          {
+            "node": "Format Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Email": {
+      "main": [
+        [
+          {
+            "node": "Send Weekly Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "tags": ["PrepPulse", "Weekly Report"]
+}
